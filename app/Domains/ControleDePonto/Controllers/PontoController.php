@@ -26,8 +26,10 @@ class PontoController extends Controller
 
     public function store(Request $request)
     {
-        $cpf = preg_replace('/\D/', '', $request->input('cpf'));
-        $estagiario = Estagiario::where('cpf', $cpf)->first();
+        $cpf = preg_replace('/\D/', '', (string) $request->input('cpf'));
+        $estagiario = Estagiario::where('cpf', $cpf)
+            ->where('ds_situacao', true)
+            ->first();
         if (!$estagiario) {
             session()->flash('erro', 'Matrícula/CPF não encontrado no sistema.');
             if ($request->wantsJson()) {
@@ -263,8 +265,10 @@ class PontoController extends Controller
 
     public function processarQrcode(Request $request): JsonResponse
     {
-        $cpf = preg_replace('/\D/', '', $request->input('cpf'));
-        $estagiario = Estagiario::where('cpf', $cpf)->first();
+        $cpf = preg_replace('/\D/', '', (string) $request->input('cpf'));
+        $estagiario = Estagiario::where('cpf', $cpf)
+            ->where('ds_situacao', true)
+            ->first();
         if (!$estagiario) {
             return response()->json([
                 'status' => 'erro',

@@ -24,14 +24,15 @@ class RegistroAdminController extends Controller
     public function register(Request $request)
     {
         try {
+            $cpfLimpo = preg_replace('/\D/', '', (string) $request->input('cpf'));
+            $request->merge(['cpf' => $cpfLimpo]);
+
             $request->validate([
                 'nome' => 'required|string|max:255',
-                'cpf' => 'required|string|unique:admins,cpf',
+                'cpf' => 'required|digits:11|unique:admins,cpf',
                 'email' => 'required|string|email|max:255|unique:admins,email',
                 'password' => 'required|string|min:6|confirmed',
             ]);
-
-            $cpfLimpo = preg_replace('/\D/', '', $request->cpf);
 
             $admin = Admin::create([
                 'name' => $request->nome,

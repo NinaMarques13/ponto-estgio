@@ -76,4 +76,37 @@ class AuthAdminTest extends TestCase
         $this->assertGuest('admin');
         $response->assertRedirect('/'); // redireciona para a página inicial
     }
+
+    /**
+     * Testa que SuperAdmin pode cadastrar novo admin enviando CPF com máscara e impede duplicidade.
+     */
+    public function test_superadmin_cadastra_admin_sanitizando_cpf_e_bloqueia_duplicado()
+    {
+        $superAdmin = Admin::factory()->create(['level' => 1]);
+
+        $response = $this->actingAs($superAdmin, 'admin')->post(route('admin.register.submit'), [
+            'nome' => 'Novo Admin Teste',
+            'cpf' => '111.222.333-44',
+            'email' => 'novoadmin@teste.com',
+            'password' => 'senha123',
+            'password_confirmation' => 'senha123',
+        ]);
+
+        $response->assertRedirect(route('cadastro'));
+        $this->assertDatabaseHas('admins', [
+            'cpf' => '11122233344',
+            'email' => 'novoadmin@teste.com',
+        ]);
+
+        // Tentativa duplicada com formatação diferente deve ser barrada pela validação
+        $duplicado = $this->actingAs($superAdmin, 'admin')->post(route('admin.register.submit'), [
+            'nome' => 'Outro Admin',
+            'cpf' => '11122233344',
+            'email' => 'outro@teste.com',
+            'password' => 'senha123',
+            'password_confirmation' => 'senha123',
+        ]);
+
+        $duplicado->assertSessionHasErrors('cpf');
+    }
 }

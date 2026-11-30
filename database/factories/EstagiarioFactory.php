@@ -22,7 +22,7 @@ class EstagiarioFactory extends Factory
     {
         return [
             'nm_estagiarios' => $this->faker->name,
-            'cpf' => $this->faker->numerify('###.###.###-##'),
+            'cpf' => $this->faker->unique()->numerify('###########'),
             'nm_setor' => $this->faker->word,
             'nr_telefone' => $this->faker->numerify('###########'),
             'nm_email' => $this->faker->unique()->safeEmail,

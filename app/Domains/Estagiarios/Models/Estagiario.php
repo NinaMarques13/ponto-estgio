@@ -29,6 +29,14 @@ class Estagiario extends Model
     protected $casts = [
         'ds_situacao' => 'boolean',
     ];
+
+    /**
+     * Garante que o CPF seja sempre armazenado apenas com dígitos numéricos.
+     */
+    public function setCpfAttribute(?string $value): void
+    {
+        $this->attributes['cpf'] = $value !== null ? preg_replace('/\D/', '', $value) : null;
+    }
     
     public function registroPonto()
     {

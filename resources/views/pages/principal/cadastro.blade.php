@@ -67,7 +67,7 @@
                                     <label class="form-label fw-bold text-secondary" title="CPF">CPF (Matrícula) <span
                                             class="text-danger">*</span></label>
                                     <input type="tel" class="form-control" id="cpf_cadastro" name="cpf"
-                                        placeholder="Apenas números" maxlength="11" pattern="\d*" required>
+                                        placeholder="Apenas números" maxlength="14" pattern="\d*" required>
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label fw-bold text-secondary" title="Setor">Setor <span
@@ -76,14 +76,16 @@
                                         placeholder="Ex: DGP / TI" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold text-secondary" title="Telefone">Telefone</label>
+                                    <label class="form-label fw-bold text-secondary" title="Telefone">Telefone <span
+                                            class="text-danger">*</span></label>
                                     <input type="tel" class="form-control" id="telefone_cadastro" name="telefone"
-                                        placeholder="(00) 00000-0000" maxlength="11" pattern="\d*">
+                                        placeholder="(00) 00000-0000" maxlength="15" pattern="\d*" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold text-secondary" title="Email">E-mail</label>
+                                    <label class="form-label fw-bold text-secondary" title="Email">E-mail <span
+                                            class="text-danger">*</span></label>
                                     <input type="email" class="form-control" id="email_cadastro" name="email"
-                                        placeholder="exemplo@pm.pr.gov.br">
+                                        placeholder="exemplo@pm.pr.gov.br" required>
                                 </div>
                             </div>
                         </div>
@@ -116,7 +118,7 @@
                                 <div class="col-12">
                                     <label class="form-label fw-bold text-secondary" title="CPF">CPF (Matrícula) <span
                                             class="text-danger">*</span></label>
-                                    <input type="tel" class="form-control" id="cpf_editar" maxlength="11" pattern="\d*"
+                                    <input type="tel" class="form-control" id="cpf_editar" maxlength="14" pattern="\d*"
                                         required>
                                 </div>
                                 <div class="col-12">
@@ -125,13 +127,15 @@
                                     <input type="text" class="form-control" id="setor_editar" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold text-secondary" title="Telefone">Telefone</label>
-                                    <input type="tel" class="form-control" id="telefone_editar" maxlength="11"
-                                        pattern="\d*">
+                                    <label class="form-label fw-bold text-secondary" title="Telefone">Telefone <span
+                                            class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="telefone_editar" maxlength="15"
+                                        pattern="\d*" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold text-secondary" title="Email">E-mail</label>
-                                    <input type="email" class="form-control" id="email_editar">
+                                    <label class="form-label fw-bold text-secondary" title="Email">E-mail <span
+                                            class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email_editar" required>
                                 </div>
                             </div>
                         </div>

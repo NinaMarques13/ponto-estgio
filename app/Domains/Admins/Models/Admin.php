@@ -38,4 +38,12 @@ class Admin extends Authenticatable
         'password' => 'hashed',
     ];
 
+    /**
+     * Garante que o CPF do administrador seja sempre armazenado apenas com dígitos numéricos.
+     */
+    public function setCpfAttribute(?string $value): void
+    {
+        $this->attributes['cpf'] = $value !== null ? preg_replace('/\D/', '', $value) : null;
+    }
+
 }

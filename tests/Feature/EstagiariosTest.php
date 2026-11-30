@@ -839,4 +839,62 @@ class EstagiariosTest extends TestCase
         $this->assertSoftDeleted('registro_ponto', ['id' => $r2->id]);
         $this->assertDatabaseHas('registro_ponto', ['id' => $r3->id]);
     }
+
+    /** @test */
+    public function test_cadastrar_estagiario_com_cpf_mascarado_salva_apenas_digitos()
+    {
+        $dados = [
+            'nome' => 'Maria Sanitizada',
+            'cpf' => '123.456.789-01',
+            'setor' => 'TI',
+            'telefone' => '(41) 99999-8888',
+            'email' => 'maria.sanitizada@example.com',
+        ];
+
+        $response = $this->postJson('/cadastrar-estagiario', $dados);
+
+        $response->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('estagiarios', [
+            'cpf' => '12345678901',
+            'nr_telefone' => '41999998888',
+        ]);
+    }
+
+    /** @test */
+    public function test_rejeita_estagiario_com_cpf_diferente_de_11_digitos()
+    {
+        $dados = [
+            'nome' => 'CPF Incompleto',
+            'cpf' => '12345',
+            'setor' => 'TI',
+            'telefone' => '41999998888',
+            'email' => 'incompleto@example.com',
+        ];
+
+        $response = $this->postJson('/cadastrar-estagiario', $dados);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['cpf']);
+    }
+
+    /** @test */
+    public function test_estagiario_desativado_nao_registra_ponto_nem_qrcode()
+    {
+        Estagiario::factory()->create([
+            'cpf' => '44455566677',
+            'ds_situacao' => false,
+        ]);
+
+        $responsePonto = $this->postJson('/registrar-ponto', [
+            'cpf' => '444.555.666-77',
+        ]);
+        $responsePonto->assertStatus(404);
+
+        $responseQr = $this->postJson('/processar-qrcode', [
+            'cpf' => '44455566677',
+        ]);
+        $responseQr->assertStatus(404);
+    }
 }

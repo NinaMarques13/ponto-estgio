@@ -1,4 +1,21 @@
 $(document).ready(function () {
+    const limparCPF = (valor) => (valor || "").toString().replace(/\D/g, "");
+
+    const aplicarMascaraCPF = (valor) => {
+        valor = limparCPF(valor).substring(0, 11);
+        valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+        valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
+        valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+        return valor;
+    };
+
+    const renderizarCPF = (data, type) => {
+        if (type === "display" && data) {
+            return aplicarMascaraCPF(data);
+        }
+        return data;
+    };
+
     if ($.fn.DataTable) {
         var tabelaCadastrados = $("#tabela-estagiarios-cadastrados").DataTable({
             processing: true,
@@ -7,7 +24,7 @@ $(document).ready(function () {
             columns: [
                 { data: "id", name: "id", visible: false },
                 { data: "nm_estagiarios", name: "nm_estagiarios" },
-                { data: "cpf", name: "cpf" },
+                { data: "cpf", name: "cpf", render: renderizarCPF },
                 { data: "nm_setor", name: "nm_setor" },
                 { data: "nr_telefone", name: "nr_telefone" },
                 { data: "nm_email", name: "nm_email" },
@@ -40,7 +57,7 @@ $(document).ready(function () {
             columns: [
                 { data: "id", name: "id", visible: false },
                 { data: "nm_estagiarios", name: "nm_estagiarios" },
-                { data: "cpf", name: "cpf" },
+                { data: "cpf", name: "cpf", render: renderizarCPF },
                 { data: "nm_setor", name: "nm_setor" },
                 { data: "nr_telefone", name: "nr_telefone" },
                 { data: "nm_email", name: "nm_email" },
@@ -427,21 +444,9 @@ $(document).ready(function () {
         }
     });
 
-    const aplicarMascaraCPF = (valor) => {
-        valor = limparCPF(valor);
-        valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
-        valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
-        valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-
-        if (valor.length > 14) {
-            valor = valor.substring(0, 14);
-        }
-        return valor;
-    };
-
     // 0. Aplicar Máscara ao Input do CPF
-    $("#cpf").on("keyup", function () {
-        // Aplica a máscara a cada tecla digitada
+    $("#cpf").on("input keyup", function () {
+        // Aplica a máscara a cada digitação ou colagem
         $(this).val(aplicarMascaraCPF($(this).val()));
     });
 
@@ -459,7 +464,7 @@ $(document).ready(function () {
     });
 
     // 2. Lógica do botão REGISTRAR
-    $("#registrarBtn").on("click", function () {
+    $("#registrarBtn").on("click", function (e) {
         // Pega o valor do CPF (com máscara) e limpa (apenas números)
         let cpfBruto = $("#cpf").val().trim();
         let cpf = limparCPF(cpfBruto);
@@ -472,12 +477,14 @@ $(document).ready(function () {
             : "Saída";
 
         if (cpf === "") {
+            e.preventDefault();
             alert("Por favor, digite o CPF.");
             $("#cpf").focus();
             return;
         }
 
         if (cpf.length !== 11) {
+            e.preventDefault();
             alert("O CPF deve conter exatamente 11 dígitos.");
             $("#cpf").focus();
             return;
@@ -555,6 +562,7 @@ $(document).ready(function () {
                 name: "estagiario.cpf",
                 orderable: false,
                 searchable: false,
+                render: renderizarCPF,
             },
             {
                 data: "nome",
@@ -823,6 +831,12 @@ $(document).ready(function () {
 
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     erroMsg = xhr.responseJSON.message;
+                    if (xhr.responseJSON.errors) {
+                        erroMsg = "Erros de validação:\n";
+                        for (let field in xhr.responseJSON.errors) {
+                            erroMsg += "- " + xhr.responseJSON.errors[field].join(", ") + "\n";
+                        }
+                    }
                 } else if (xhr.responseText) {
                     try {
                         const resp = JSON.parse(xhr.responseText);
@@ -838,18 +852,8 @@ $(document).ready(function () {
         });
     });
 
-    $("#cpf_cadastro").on("input", function () {
-        let valor = $(this).val().replace(/\D/g, "");
-
-        if (valor.length > 11) {
-            valor = valor.substring(0, 11);
-        }
-
-        $(this).val(valor);
-    });
-
-    $("#telefone_cadastro").on("input", function () {
-        let valor = $(this).val().replace(/\D/g, "");
+    $("#cpf_cadastro, #cpf_editar, #telefone_cadastro, #telefone_editar").on("input", function () {
+        let valor = limparCPF($(this).val());
 
         if (valor.length > 11) {
             valor = valor.substring(0, 11);
@@ -908,16 +912,16 @@ $(document).ready(function () {
                     { fps: 10, qrbox: 250 },
                     (decodedText) => {
                         html5QrCode.stop().then(() => {
-                            // O QR Code possui apenas números. Aplicamos a formatação que o DB espera.
-                            let cpfLidoLimpo = decodedText.replace(/\D/g, "");
-                            let cpfFormatado = cpfLidoLimpo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+                            // Extrai apenas os 11 dígitos numéricos do CPF para envio ao servidor e aplica máscara visual na tela
+                            let cpfLidoLimpo = limparCPF(decodedText).substring(0, 11);
+                            let cpfFormatado = aplicarMascaraCPF(cpfLidoLimpo);
 
                             $.ajax({
                                 url: "/processar-qrcode",
                                 type: "POST",
                                 data: {
                                     _token: $('input[name="_token"]').val(),
-                                    cpf: cpfFormatado,
+                                    cpf: cpfLidoLimpo,
                                 },
                                 success: function (xhr) {
                                     console.log("Sucesso: ", xhr);

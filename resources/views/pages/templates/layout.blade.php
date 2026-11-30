@@ -39,12 +39,25 @@
                 href="{{ route('export') }}">
                 Registros 
               </a>
+
+              @if(auth('admin')->check() && auth('admin')->user()->level === 1)
+              <a class="nav-link {{ request()->routeIs('admin.register') ? 'active' : '' }}" 
+                href="{{ route('admin.register') }}">
+                Novo Admin
+              </a>
+              @endif
             </div>
           </div>
         </nav>
         <hr class="mt-2 mb-5">
         <div class="text-center mt-5">
           <div class="container">
+            @if(session('success'))
+              <div class="alert alert-success alert-dismissible fade show text-start" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+              </div>
+            @endif
             @yield('content')
           </div>
         </div>

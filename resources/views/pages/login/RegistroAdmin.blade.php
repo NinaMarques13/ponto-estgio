@@ -7,7 +7,7 @@
     <title>Cadastro - Área Administrativa</title>
 
     <link rel="stylesheet" href="{{ asset('css/vendor/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 
 <body>
@@ -47,7 +47,7 @@
                     <div class="mb-3">
                         <label for="cpf" class="form-label fw-bold" title="CPF">CPF</label>
                         <input type="text" id="cpf" name="cpf" class="form-control"
-                            placeholder="Apenas números" required value="{{ old('cpf') }}">
+                            placeholder="000.000.000-00 ou apenas números" maxlength="14" required value="{{ old('cpf') }}">
                     </div>
 
                     <div class="mb-3">

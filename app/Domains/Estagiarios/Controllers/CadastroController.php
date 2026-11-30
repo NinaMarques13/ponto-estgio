@@ -53,12 +53,17 @@ class CadastroController extends Controller
     public function storeEstagiario(Request $request)
     {
         try {
+            $request->merge([
+                'cpf' => preg_replace('/\D/', '', (string) $request->input('cpf')),
+                'telefone' => preg_replace('/\D/', '', (string) $request->input('telefone')),
+            ]);
+
             $request->validate([
                 'nome' => 'required|string|max:100',
-                'cpf' => 'required|string|max:14|' . Rule::unique('estagiarios', 'cpf')->where('ds_situacao', 1),
+                'cpf' => ['required', 'digits:11', Rule::unique('estagiarios', 'cpf')->where('ds_situacao', 1)],
                 'setor' => 'required|string|max:255',
-                'telefone' => 'required|string|max:11|' . Rule::unique('estagiarios', 'nr_telefone')->where('ds_situacao', 1),
-                'email' => 'required|email|max:255|' . Rule::unique('estagiarios', 'nm_email')->where('ds_situacao', 1),
+                'telefone' => ['required', 'string', 'max:11', Rule::unique('estagiarios', 'nr_telefone')->where('ds_situacao', 1)],
+                'email' => ['required', 'email', 'max:255', Rule::unique('estagiarios', 'nm_email')->where('ds_situacao', 1)],
             ]);
 
             $estagiarioService = new \App\Domains\Estagiarios\Services\EstagiarioService();
@@ -88,12 +93,17 @@ class CadastroController extends Controller
 
     public function updateCadastro(Request $request, $id)
     {
+        $request->merge([
+            'cpf' => preg_replace('/\D/', '', (string) $request->input('cpf')),
+            'telefone' => preg_replace('/\D/', '', (string) $request->input('telefone')),
+        ]);
+
         $request->validate([
             'nome' => 'required|string|max:100',
-            'cpf' => 'required|string|max:14|unique:estagiarios,cpf,' . $id,
+            'cpf' => ['required', 'digits:11', Rule::unique('estagiarios', 'cpf')->ignore($id)],
             'setor' => 'required|string|max:255',
-            'telefone' => 'required|string|max:11|unique:estagiarios,nr_telefone,' . $id,
-            'email' => 'required|email|max:255|unique:estagiarios,nm_email,' . $id,
+            'telefone' => ['required', 'string', 'max:11', Rule::unique('estagiarios', 'nr_telefone')->ignore($id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('estagiarios', 'nm_email')->ignore($id)],
         ]);
 
         $estagiarioService = new \App\Domains\Estagiarios\Services\EstagiarioService();

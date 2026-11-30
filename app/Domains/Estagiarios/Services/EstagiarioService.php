@@ -13,12 +13,15 @@ class EstagiarioService
     public function criarOuAtualizar(array $dados)
     {
         try {
+            $cpfLimpo = preg_replace('/\D/', '', (string) $dados['cpf']);
+            $telefoneLimpo = preg_replace('/\D/', '', (string) $dados['telefone']);
+
             return Estagiario::updateOrCreate(
-                ['cpf' => $dados['cpf']],
+                ['cpf' => $cpfLimpo],
                 [
                     'nm_estagiarios' => $dados['nome'],
                     'nm_setor'       => $dados['setor'],
-                    'nr_telefone'    => $dados['telefone'],
+                    'nr_telefone'    => $telefoneLimpo,
                     'nm_email'       => $dados['email'],
                     'ds_situacao'    => 1
                 ]
@@ -36,11 +39,14 @@ class EstagiarioService
     {
         $estagiario = Estagiario::findOrFail($id);
 
+        $cpfLimpo = isset($dados['cpf']) ? preg_replace('/\D/', '', (string) $dados['cpf']) : $estagiario->cpf;
+        $telefoneLimpo = isset($dados['telefone']) ? preg_replace('/\D/', '', (string) $dados['telefone']) : $estagiario->nr_telefone;
+
         $estagiario->update([
             'nm_estagiarios' => $dados['nome'] ?? $estagiario->nm_estagiarios,
-            'cpf'            => $dados['cpf'] ?? $estagiario->cpf,
+            'cpf'            => $cpfLimpo,
             'nm_setor'       => $dados['setor'] ?? $estagiario->nm_setor,
-            'nr_telefone'    => $dados['telefone'] ?? $estagiario->nr_telefone,
+            'nr_telefone'    => $telefoneLimpo,
             'nm_email'       => $dados['email'] ?? $estagiario->nm_email
         ]);
 

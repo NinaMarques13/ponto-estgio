@@ -7,7 +7,7 @@
     <title>Login - Área Administrativa</title>
 
     <link rel="stylesheet" href="{{ asset('css/vendor/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 
 <body>

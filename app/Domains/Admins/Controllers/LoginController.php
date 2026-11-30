@@ -35,7 +35,7 @@ class LoginController extends Controller
 
         $fieldType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'cpf';
 
-        $loginValue = $fieldType === 'cpf' ? preg_replace('/\D/', '', $request->login) : $request->login;
+        $loginValue = $fieldType === 'cpf' ? preg_replace('/\D/', '', (string) $request->login) : $request->login;
 
         $credentials = [
             $fieldType => $loginValue,
