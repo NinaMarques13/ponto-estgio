@@ -67,8 +67,8 @@ class UITest extends TestCase
         $response->assertSee('name="login"', false);
         $response->assertSee('name="password"', false);
         $response->assertSee('ENTRAR');
-        $response->assertSee('Cadastre-se');
-        $response->assertSee(route('admin.register'));
+        $response->assertDontSee('Cadastre-se');
+        $response->assertDontSee(route('admin.register'));
     }
 
     /**
@@ -90,6 +90,16 @@ class UITest extends TestCase
         $response->assertSee('name="password"', false);
         $response->assertSee('name="password_confirmation"', false);
         $response->assertSee('CADASTRAR');
+        $response->assertSee('Voltar ao Painel');
+
+        // Verifica que o menu do painel exibe "Novo Admin" apenas para SuperAdmin
+        $painelSuperAdmin = $this->actingAs($superAdmin, 'admin')->get(route('cadastro'));
+        $painelSuperAdmin->assertSee('Novo Admin');
+        $painelSuperAdmin->assertSee(route('admin.register'));
+
+        $adminComum = Admin::factory()->create(['level' => 2]);
+        $painelAdminComum = $this->actingAs($adminComum, 'admin')->get(route('cadastro'));
+        $painelAdminComum->assertDontSee('Novo Admin');
     }
 
     /**

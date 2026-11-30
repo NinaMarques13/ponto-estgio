@@ -75,7 +75,7 @@
                 </form>
 
                 <div class="mt-4 mb-3">
-                    <a href="{{ route('admin.login') }}" class="text-success text-decoration-none fw-bold small">Já possui uma conta? Entrar</a>
+                    <a href="{{ route('cadastro') }}" class="text-success text-decoration-none fw-bold small">Voltar ao Painel</a>
                 </div>
             </div>
         </div>
