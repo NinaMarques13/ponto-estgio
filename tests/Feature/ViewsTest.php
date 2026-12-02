@@ -90,6 +90,8 @@ class ViewsTest extends TestCase
         
         // Botões e links
         $response->assertSee('ENTRAR');
+        $response->assertSee('href="'.route('home').'"', false);
+        $response->assertSee('Voltar para a tela de início');
     }
 
     /**

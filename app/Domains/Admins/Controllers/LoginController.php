@@ -44,6 +44,14 @@ class LoginController extends Controller
         if (Auth::guard('admin')->attempt($credentials, $request->has('remember'))) {
             $request->session()->regenerate();
 
+            $intendedUrl = $request->session()->get('url.intended');
+            if (
+                $intendedUrl &&
+                parse_url($intendedUrl, PHP_URL_PATH) === route('admin.register', [], false)
+            ) {
+                $request->session()->forget('url.intended');
+            }
+
             return redirect()->intended('/cadastro');
         }
 

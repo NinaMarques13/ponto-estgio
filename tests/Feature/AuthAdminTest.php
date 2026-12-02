@@ -37,6 +37,24 @@ class AuthAdminTest extends TestCase
         $response->assertStatus(302);
     }
 
+    public function test_login_nao_redireciona_para_cadastro_de_admins_apos_autenticacao()
+    {
+        $superAdmin = Admin::factory()->create([
+            'level' => 1,
+            'email' => 'superadmin@teste.com',
+            'password' => Hash::make('senha123'),
+        ]);
+
+        $this->get(route('admin.register'))->assertRedirect(route('admin.login'));
+
+        $response = $this->post(route('admin.login.submit'), [
+            'login' => $superAdmin->email,
+            'password' => 'senha123',
+        ]);
+
+        $response->assertRedirect(route('cadastro'));
+    }
+
     /**
      * Testa login com CPF correto (caso o Admin suporte login por CPF/usuário no futuro)
      * e credenciais inválidas.

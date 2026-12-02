@@ -56,12 +56,13 @@
                             <button id="btn_entrar" type="submit" class="btn btn-success btn-lg fw-bold"
                                 title="Entrar">ENTRAR</button>
                         </div>
+                        <div class="text-center mt-3">
+                            <a href="{{ route('home') }}" class="text-decoration-none text-secondary small" title="Voltar à tela de início">
+                                &larr; Voltar para a tela de início
+                            </a>
+                        </div>
+                    </div>
                 </form>
-
-                <p class="text-muted mt-4 mx-2 small">
-                    Credenciais padrão: <br>
-                    Usuário: **admin@admin.com** | Senha: **adm123**
-                </p>
             </div>
         </div>
 
